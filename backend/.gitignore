@@ -1,0 +1,13 @@
+# Built binary
+ats-server
+
+# Temp files
+*.db
+*.db-wal
+*.db-shm
+pb_public/
+
+# IDE
+.idea/
+.vscode/
+*.swp
