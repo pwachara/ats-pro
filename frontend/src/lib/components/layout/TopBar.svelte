@@ -1,11 +1,24 @@
 <script lang="ts">
-	import { Bell, User, Search } from 'lucide-svelte';
+	import { Bell, User, Search, LogOut } from 'lucide-svelte';
 	import { clsx, type ClassValue } from 'clsx';
 	import { twMerge } from 'tailwind-merge';
+	import { auth } from '$lib/stores/auth.svelte';
+	import { goto } from '$app/navigation';
 
 	function cn(...inputs: ClassValue[]) {
 		return twMerge(clsx(inputs));
 	}
+
+	function handleLogout() {
+		auth.logout();
+		goto('/login');
+	}
+
+	const userInitials = $derived(() => {
+		if (!auth.user) return '??';
+		const name = auth.user.name || auth.user.email || '';
+		return name.split(' ').map((n: string) => n[0]).join('').toUpperCase().substring(0, 2);
+	});
 </script>
 
 <header class="h-16 border-b bg-background flex items-center justify-between px-6 sticky top-0 z-10">
@@ -26,14 +39,24 @@
 		
 		<div class="h-8 w-px bg-border"></div>
 
-		<button class="flex items-center gap-2 p-1.5 rounded-lg hover:bg-muted transition-colors">
-			<div class="h-8 w-8 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-semibold text-xs">
-				JD
+		<div class="flex items-center gap-4">
+			<div class="flex items-center gap-2 p-1.5 rounded-lg">
+				<div class="h-8 w-8 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-semibold text-xs">
+					{userInitials()}
+				</div>
+				<div class="text-left hidden md:block">
+					<p class="text-sm font-semibold leading-none">{auth.user?.name || 'Recruiter'}</p>
+					<p class="text-xs text-muted-foreground mt-0.5">{auth.user?.email || ''}</p>
+				</div>
 			</div>
-			<div class="text-left hidden md:block">
-				<p class="text-sm font-semibold leading-none">John Doe</p>
-				<p class="text-xs text-muted-foreground mt-0.5">Admin</p>
-			</div>
-		</button>
+
+			<button 
+				onclick={handleLogout}
+				class="p-2 rounded-full hover:bg-destructive/10 text-muted-foreground hover:text-destructive transition-colors"
+				title="Logout"
+			>
+				<LogOut class="h-5 w-5" />
+			</button>
+		</div>
 	</div>
 </header>
